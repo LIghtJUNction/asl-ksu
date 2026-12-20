@@ -30,6 +30,17 @@ require_app "com.termux" "termux not found!" || {
     abort "Installation terminated: Termux is required."
 }
 
+# tsu starts with Termux's PATH and may not see the root manager's module
+# overlay.  Expose the ASL entrypoint from Termux's own bin directory.  The
+# helper preserves an existing user/package command and only owns its symlink.
+if [ -f "$MODPATH/lib/termux.sh" ]; then
+    # shellcheck source=lib/termux.sh
+    # shellcheck disable=SC1091
+    . "$MODPATH/lib/termux.sh"
+    asl_termux_install_entrypoint "$MODPATH" || \
+        print "Warning: could not install the Termux rurima entrypoint"
+fi
+
 # 任务一：模块使用指南
 # 使用 \n 代替物理换行，保持脚本逻辑紧凑
 set_i18n "USAGE_GUIDE" \

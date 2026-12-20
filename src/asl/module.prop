@@ -1,7 +1,7 @@
 id=asl
 name=AndroidSubSystem4Linux
-version=v1.0.23
-versionCode=1797724800000
+version=v1.0.24
+versionCode=1797730033551
 author=LIghtJUNction
 description=Run GUN/Linux on android , powered by rurima & build-system: kam.
 updateJson=https://github.com/KernelSU-Modules-Repo/releases/latest/download/asl.zip
