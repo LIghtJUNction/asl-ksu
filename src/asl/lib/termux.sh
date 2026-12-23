@@ -27,16 +27,31 @@ asl_termux_prepend_path() {
     _asl_termux_bin=$(asl_termux_bin)
     _asl_path=${PATH:-}
 
-    case ":$_asl_path:" in
-        *":$_asl_termux_bin:"*)
-            ;;
-        *)
-            _asl_path="$_asl_termux_bin${_asl_path:+:$_asl_path}"
-            ;;
-    esac
+    _asl_new_path=$_asl_termux_bin
+    # kamfw or tsu may already have appended the Termux bin to PATH. Move
+    # every exact occurrence to the front instead of leaving toybox first.
+    if [ -n "$_asl_path" ]; then
+        while :; do
+            case "$_asl_path" in
+                *:*)
+                    _asl_part=${_asl_path%%:*}
+                    _asl_path=${_asl_path#*:}
+                    _asl_more=1
+                    ;;
+                *)
+                    _asl_part=$_asl_path
+                    _asl_more=0
+                    ;;
+            esac
+            if [ "$_asl_part" != "$_asl_termux_bin" ]; then
+                _asl_new_path="$_asl_new_path:$_asl_part"
+            fi
+            [ "$_asl_more" = 1 ] || break
+        done
+    fi
 
-    export PATH="$_asl_path"
-    unset _asl_termux_bin _asl_path
+    export PATH="$_asl_new_path"
+    unset _asl_termux_bin _asl_path _asl_part _asl_more _asl_new_path
 }
 
 asl_termux_entry_target() {
